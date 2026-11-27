@@ -8,7 +8,7 @@ import {
   getMoroccoDay,
   getMoroccoDateKey,
   getNextMoroccoDayDelay
-} from './api.js?v=20261117-auto-order';
+} from './api.js?v=20261127-aws-selected';
 import { frontendMatchState, sourceMatchState } from '../../shared/match-lifecycle.mjs?v=20261117-open30';
 
 const STREAM_API_ORIGIN = window.__MATCHES_API_ORIGIN__ || 'https://stream-api.koratv.click';
@@ -201,16 +201,20 @@ function renderMatch(match) {
       diffMins = 9999; 
   }
 
-  const lifecycleState = frontendMatchState(match, diffMins);
+  const selectedWindow = match.selectedForBroadcast === true && Number.isFinite(diffMins)
+    && diffMins <= 30 && diffMins >= -180 && sourceMatchState(match) !== 'unavailable';
+  const lifecycleState = match.scheduleOnly === true && !selectedWindow ? 'upcoming' : frontendMatchState(match, diffMins);
   match = { ...match, playbackState: lifecycleState };
   const isEnded = lifecycleState === 'ended';
   const isLive = lifecycleState === 'live';
   const isPaused = match.broadcastPaused === true || match.resourceStatus === 'PAUSED';
   const isSoon = diffMins > 0 && diffMins <= 60; 
   const hasKnownSource = match.sourceAvailable === true || Boolean(match.channelName);
-  const canOpenSecurePlayer = (isLive || isPaused) && !isEnded;
+  const canOpenSecurePlayer = (isLive || isPaused) && !isEnded && (match.scheduleOnly !== true || selectedWindow);
   const disabledReason = isEnded
     ? 'ended'
+    : match.scheduleOnly === true && !selectedWindow
+      ? 'status_pending'
     : !isLive
       ? 'upcoming'
       : !hasKnownSource
@@ -276,7 +280,7 @@ function renderMatch(match) {
             <img src="${awayLogo}" alt="${awayTeamName}" loading="lazy" onerror="this.src='assets/images/default-logo.jpg';">
             <span class="team-name">${awayTeamName}</span>
           </div>
-        </div></a>
+        </div>${canOpenSecurePlayer && match.selectedForBroadcast ? '<span class="match-watch-action"><i class="fas fa-play" aria-hidden="true"></i> مشاهدة</span>' : ''}</a>
         ${renderLiveData(match, matchDate, isLive)}
         ${renderApiFootballMap(match, isLive, isEnded)}
       </article>

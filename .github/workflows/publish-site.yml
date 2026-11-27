@@ -61,6 +61,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
   pages: write
   id-token: write
 
@@ -90,7 +91,7 @@ jobs:
           node --test scripts/news-images.test.cjs
           node --test scripts/news-pages.test.cjs
           node --test scripts/match-loading.test.cjs scripts/match-refresh.test.cjs
-          node --test scripts/public-match-feed.test.mjs scripts/match-opening.test.mjs scripts/match-ordering.test.mjs
+          node --test scripts/public-match-feed.test.mjs scripts/match-opening.test.mjs scripts/match-ordering.test.mjs scripts/broadcast-selection.test.mjs
           node --test scripts/monetag-window.test.cjs scripts/ad-window-integration.test.cjs
           node scripts/build-public-site.cjs
 
@@ -110,6 +111,12 @@ jobs:
         with:
           name: github-pages-${{ github.run_attempt }}
           path: _site
+
+      - name: Wait for uploaded website metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_ARTIFACT: github-pages-${{ github.run_attempt }}
+        run: node scripts/wait-pages-artifact.mjs
 
       - name: Publish website
         id: deployment

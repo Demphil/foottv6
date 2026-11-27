@@ -95,6 +95,8 @@ async function buildPublicSite({ root = process.cwd(), output = join(root, '_sit
   try {
     await access(join(root, 'shared/public-match-feed.mjs'));
     await cp(join(root, 'shared/public-match-feed.mjs'), join(output, 'shared/public-match-feed.mjs'));
+    try { await cp(join(root, 'shared/broadcast-selection.mjs'), join(output, 'shared/broadcast-selection.mjs')); }
+    catch (error) { if (error.code !== 'ENOENT') throw error; }
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
   }
