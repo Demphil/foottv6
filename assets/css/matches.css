@@ -1155,7 +1155,7 @@ body.match-dialog-open { overflow: hidden; }
   .match-card { padding-inline: 10px; }
 }
 
-.match-watch-action {
+.match-watch-action, .match-info-action {
   display: inline-flex;
   align-items: center;
   justify-content: center;
