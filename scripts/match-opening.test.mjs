@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { DEFAULT_STREAM_OPENS_BEFORE_MINUTES, frontendMatchState, matchPlaybackState, sourceMatchState } from '../shared/match-lifecycle.mjs';
+import { DEFAULT_STREAM_OPENS_BEFORE_MINUTES, frontendMatchState, matchPlaybackState, sourceMatchState, matchDisplayState } from '../shared/match-lifecycle.mjs';
 
 test('the frontend opens at 30 minutes even when cached metadata says upcoming', () => {
   assert.equal(DEFAULT_STREAM_OPENS_BEFORE_MINUTES, 30);
@@ -47,11 +47,11 @@ test('the rendered card links to the player before kickoff, not to the wait dial
   const source = readFileSync(new URL('../assets/js/matches.js', import.meta.url), 'utf8');
   const block = source.slice(source.indexOf('function renderMatch('), source.indexOf('function normalizeMatchName('));
   const render = vm.runInNewContext(`${block};renderMatch`, {
-    frontendMatchState, sourceMatchState, matchStartDate: match => new Date(match.scheduledAt),
+    frontendMatchState, sourceMatchState, matchDisplayState, matchStartDate: match => new Date(match.scheduledAt),
     opaqueWatchId: () => '123', playerUrlForMatch: () => 'https://fabor.sbs/739184.html?match=123',
     scoreMarkup: value => value, cleanScore: value => value, cleanText: value => value || '',
     renderLiveData: () => '', renderApiFootballMap: () => '',
-    liveMinuteText: () => '1',
+    liveMinuteText: () => '45',
   });
   const match = { matchId: 'pre-match', selectedForBroadcast: true, status: 'FIXTURE', playbackState: 'upcoming',
     homeTeam: { name: 'Home' }, awayTeam: { name: 'Away' }, score: 'VS' };
